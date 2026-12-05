@@ -442,7 +442,7 @@
           </tr>
           <tr>
             <th scope="row">Items</th>
-            <td id="meta-count">14</td>
+            <td id="meta-count">12</td>
           </tr>
           <tr>
             <th scope="row">Updated</th>
@@ -462,7 +462,7 @@
         </div>
         <div class="filters">
           <button type="button" class="filter-btn" id="sort-btn" aria-pressed="false">Sort: Default</button>
-          <span class="count-label" id="visible-count" aria-live="polite" style="align-self: center;">Showing 14 of 14 items</span>
+          <span class="count-label" id="visible-count" aria-live="polite" style="align-self: center;">Showing 12 of 12 items</span>
         </div>
       </div>
 
@@ -575,40 +575,32 @@
         image: "https://m.media-amazon.com/images/I/71jEhVMymOL._AC_SL1500_.jpg"
       },
       {
-        title: "KNIPEX CoBolt 71 31 200 Compact Bolt Cutter",
+        title: "KNIPEX Cutters (Choose Option A or B)",
         brand: "KNIPEX",
         category: "tools",
         categoryLabel: "Tools & EDC",
-        price: "~€35–45",
-        variant: "200 mm · Recess for thicker wires",
-        notes: "High-leverage compact bolt cutter for bolts, nails, rivets, and hard wire.",
-        url: "https://www.amazon.com.be/s?k=KNIPEX+71+31+200",
-        store: "amazon.com.be",
-        image: ""
-      },
-      {
-        title: "KNIPEX 74 01 180 High Leverage Diagonal Cutter",
-        brand: "KNIPEX",
-        category: "tools",
-        categoryLabel: "Tools & EDC",
-        price: "~€20–27",
-        variant: "180 mm · Plastic-coated handles",
-        notes: "High-leverage diagonal side cutter for tough, continuous use.",
-        url: "https://www.amazon.com.be/s?k=KNIPEX+74+01+180",
-        store: "amazon.com.be",
-        image: ""
-      },
-      {
-        title: "KNIPEX 74 01 200 High Leverage Diagonal Cutter",
-        brand: "KNIPEX",
-        category: "tools",
-        categoryLabel: "Tools & EDC",
-        price: "~€22–28",
-        variant: "200 mm · Plastic-coated handles",
-        notes: "200 mm high-leverage diagonal cutter for heavier wire and piano wire.",
-        url: "https://www.amazon.com.be/s?k=KNIPEX+74+01+200",
-        store: "amazon.com.be",
-        image: ""
+        price: "~€22–72",
+        variant: "Mutually exclusive · Do not buy both A and B",
+        notes: "Pick either the 2-tool set (Option A) OR the single larger cutter (Option B).",
+        store: "amazon.com.be · Either / Or",
+        image: "",
+        options: [
+          {
+            label: "Option A · 2-Tool Set (~€55–72 total)",
+            text: "74 01 180 (180 mm diagonal cutter, ~€20–27) paired with CoBolt 71 31 200 (200 mm compact bolt cutter for bolts/thick wire, ~€35–45).",
+            links: [
+              { text: "74 01 180", url: "https://www.amazon.com.be/s?k=KNIPEX+74+01+180" },
+              { text: "CoBolt 71 31 200", url: "https://www.amazon.com.be/s?k=KNIPEX+71+31+200" }
+            ]
+          },
+          {
+            label: "Option B · Single Larger Cutter (~€22–28)",
+            text: "74 01 200 (200 mm high-leverage diagonal cutter on its own — replaces both tools in Option A).",
+            links: [
+              { text: "74 01 200", url: "https://www.amazon.com.be/s?k=KNIPEX+74+01+200" }
+            ]
+          }
+        ]
       },
       {
         title: "KNIPEX Cobra 87 01 250 Water Pump Pliers",
@@ -749,6 +741,22 @@
         notesP.textContent = item.notes;
         body.append(variantP, notesP);
 
+        if (item.options) {
+          item.options.forEach((opt) => {
+            const box = document.createElement("div");
+            box.className = "alt-box";
+            const linksHtml = opt.links
+              .map((l) => `<a class="alt-link" href="${l.url}" target="_blank" rel="noopener noreferrer">${l.text} ↗</a>`)
+              .join(" · ");
+            box.innerHTML = `
+              <span class="alt-label">${opt.label}</span>
+              <p>${opt.text}</p>
+              <p style="margin-block-start: 4px;">${linksHtml}</p>
+            `;
+            body.appendChild(box);
+          });
+        }
+
         if (item.alternative) {
           const alt = document.createElement("div");
           alt.className = "alt-box";
@@ -764,12 +772,14 @@
 
         const actions = document.createElement("div");
         actions.className = "card-actions";
-        actions.innerHTML = `
+        actions.innerHTML = item.url
+          ? `
           <span class="store-tag">${item.store}</span>
           <a class="card-link" href="${item.url}" target="_blank" rel="noopener noreferrer" aria-label="View ${item.title} on ${item.store}">
             View item ↗
           </a>
-        `;
+        `
+          : `<span class="store-tag">${item.store}</span>`;
 
         card.append(media, head, body, actions);
         fragment.appendChild(card);
