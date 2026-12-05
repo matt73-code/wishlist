@@ -426,7 +426,7 @@
         <div class="kicker">Gift Register · Holiday 2026</div>
         <h1>Matthieu's Christmas Wishlist</h1>
         <p class="lead">
-          A central list for family and friends. Links go straight to the product pages; prices and colours are indicative.
+          A central list for family and friends. Links go straight to the product pages; prices and colours are indicative. No live claiming: please check in with the family group chat before buying so nobody doubles up.
         </p>
       </div>
 
@@ -435,6 +435,10 @@
           <tr>
             <th scope="row">Recipient</th>
             <td>Matthieu</td>
+          </tr>
+          <tr>
+            <th scope="row">Knitwear size</th>
+            <td>Confirm with Matthieu</td>
           </tr>
           <tr>
             <th scope="row">Items</th>
@@ -456,7 +460,10 @@
           <button type="button" class="filter-btn" data-filter="tools" aria-pressed="false">Tools &amp; EDC</button>
           <button type="button" class="filter-btn" data-filter="gear" aria-pressed="false">Gear &amp; Collectibles</button>
         </div>
-        <div class="count-label" id="visible-count" aria-live="polite">Showing 13 of 13 items</div>
+        <div class="filters">
+          <button type="button" class="filter-btn" id="sort-btn" aria-pressed="false">Sort: Default</button>
+          <span class="count-label" id="visible-count" aria-live="polite" style="align-self: center;">Showing 13 of 13 items</span>
+        </div>
       </div>
 
       <section class="wishlist-grid" id="wishlist-grid" aria-label="Wishlist items"></section>
@@ -523,7 +530,7 @@
         notes: "Compact license-free two-way radios for trips, skiing, or hikes.",
         url: "https://www.amazon.com.be/dp/B0G4MRCHZL",
         store: "amazon.com.be",
-        image: "",
+        image: "https://m.media-amazon.com/images/I/81jBzWqQYrL._AC_SL1500_.jpg",
         alternative: {
           label: "Suggested alternative",
           text: "Retevis RT622 (~€30/pair, sturdier build, no protruding antenna) or Motorola Talkabout T82 Extreme (~€85/pair, IPX4 splashproof + carry case).",
@@ -541,7 +548,7 @@
         notes: "Quick-release buffalo calfskin leather watch strap in blue (exact variant linked).",
         url: "https://www.hirschstraps.com/products/hirsch-boston-quick-release-buffalo-calfskin-leather-watch-strap-in-blue?variant=52328307228856",
         store: "hirschstraps.com",
-        image: ""
+        image: "https://www.watchobsession.co.uk/cdn/shop/files/Hirsch-Boston-Blue-01.jpg?v=1763738416"
       },
       {
         title: "Cold Steel SRK Compact (Desert Tan)",
@@ -565,7 +572,7 @@
         notes: "27-in-1 multifunction pliers and screwdriver tool for EDC, hiking, and camping.",
         url: "https://www.amazon.com.be/-/en/dp/B0DCW31TQP",
         store: "amazon.com.be",
-        image: ""
+        image: "https://m.media-amazon.com/images/I/71jEhVMymOL._AC_SL1500_.jpg"
       },
       {
         title: "KNIPEX CoBolt 71 31 200 Compact Bolt Cutter",
@@ -644,10 +651,18 @@
     const grid = document.getElementById("wishlist-grid");
     const visibleCount = document.getElementById("visible-count");
     const metaCount = document.getElementById("meta-count");
-    const filterButtons = Array.from(document.querySelectorAll(".filter-btn"));
+    const filterButtons = Array.from(document.querySelectorAll("#filter-bar .filter-btn"));
+    const sortBtn = document.getElementById("sort-btn");
+
+    let activeFilter = "all";
+    let sortMode = "default"; // "default" | "asc" | "desc"
 
     metaCount.textContent = String(WISHLIST_ITEMS.length);
-    visibleCount.textContent = `Showing ${WISHLIST_ITEMS.length} of ${WISHLIST_ITEMS.length} items`;
+
+    function parsePrice(priceStr) {
+      const match = String(priceStr).match(/\d+/);
+      return match ? Number(match[0]) : 0;
+    }
 
     function createMedia(item, index) {
       const media = document.createElement("div");
@@ -688,9 +703,16 @@
     }
 
     function renderItems() {
+      const items = [...WISHLIST_ITEMS];
+      if (sortMode === "asc") {
+        items.sort((a, b) => parsePrice(a.price) - parsePrice(b.price));
+      } else if (sortMode === "desc") {
+        items.sort((a, b) => parsePrice(b.price) - parsePrice(a.price));
+      }
+
       const fragment = document.createDocumentFragment();
 
-      WISHLIST_ITEMS.forEach((item, index) => {
+      items.forEach((item, index) => {
         const card = document.createElement("article");
         card.className = "card";
         card.dataset.category = item.category;
@@ -741,10 +763,12 @@
         fragment.appendChild(card);
       });
 
-      grid.appendChild(fragment);
+      grid.replaceChildren(fragment);
+      applyFilter(activeFilter);
     }
 
     function applyFilter(filter) {
+      activeFilter = filter;
       const cards = Array.from(grid.querySelectorAll(".card"));
       let shown = 0;
 
@@ -763,6 +787,19 @@
 
     filterButtons.forEach((btn) => {
       btn.addEventListener("click", () => applyFilter(btn.dataset.filter));
+    });
+
+    sortBtn.addEventListener("click", () => {
+      const next = sortMode === "default" ? "asc" : sortMode === "asc" ? "desc" : "default";
+      sortMode = next;
+      const labels = {
+        default: "Sort: Default",
+        asc: "Sort: Price ↑",
+        desc: "Sort: Price ↓"
+      };
+      sortBtn.textContent = labels[sortMode];
+      sortBtn.setAttribute("aria-pressed", String(sortMode !== "default"));
+      renderItems();
     });
 
     renderItems();
